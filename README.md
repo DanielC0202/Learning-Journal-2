@@ -166,4 +166,39 @@ this worked perfectly! the only stipulation was originally I put cam.transform.r
 
 next is making it so the abilities only trigger when selected and not the other ones.
 
+Originally, my plan was to create 4 booleans and set them to true when selected, and the rest to false when not, but I was around an alumni programmer, so I asked if there was a simpler way to do this, and we went down a different root.
+
+What we did instead, is create an abstract class, and reference it in the player script, it triggers whatever ability is selected, and the code for that is in a separate script. 
+
+below is the code he made, and took me through line by line
+
+    private Ability _currentAbility;
+    void OnAbilityUse(InputAction.CallbackContext ctx)
+    {
+        if (!_currentAbility) return;
+        _currentAbility.TriggerAbility();
+    }
+    
+    [SerializeField] private Ability[] abilities;
+    
+    public void ActivateDice(int value) // Parameter that passes a value through that will be used
+    {
+        if (abilities.Length < value) return;
+        _currentAbility = abilities[value]; // Set current ability to the corrosponding value in the abilities list
+        Debug.Log($"Selected Ability {_currentAbility.name}");
+    }
+    public void DeselectCurrentAbility()
+    {
+        _currentAbility = null;
+    }
+
+I followed along, and understand all of this, the main important part is we created an array called abilities, this lets us know what ability to use, which is sorted through the unity UI button events. Once we know what ability we have selected, we run it in OnAbilityUse, which triggers a function in another script, we assign those scripts in the inspector and then it runs it! which, for the first ability, lets me spawn an object.
+
+
+
+
+
+
+
+
 Component 4 is going to be level select, you have a dice, interact with it, and when you do, you pick from 6 options, and that determines what the level will contain.
