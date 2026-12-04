@@ -99,3 +99,71 @@ As you can see, I added shooting, just the smallest functionality, a counter tha
 This is letting me reload, both on command and when I run out of ammo in the current magazine, plans are to add a limited number of magazines, and once those are out, the weapon swap is forced.
 
 The current focus is on moving the weapons in and out of location, making a baseline switch where the weapons teleport in and out, testing if the script doesn't run into any issues swapping ammo types etc etc.
+
+## 04/12/26 ##
+
+Instead of finishing the previous component, I do not have access to, I instead started a new one, that being ability control and swapping 
+
+With the help of a peer, I created a camera holder, and placed the camera inside of it, I created a empty called orientation, and another called cameraposition, this  lets me have a reference to where the camera should be, and be looking.
+
+we create multiple floats called mouseX and mouseY, and after, we use a line
+
+        xRotation = Mathf.Clamp(xRotation, -90f, 90f);
+
+This makes it so I cannot look any more than straight up or down
+
+    cam.transform.rotation = Quaternion.Euler(xRotation, yRotation, 0f);
+    orientation.rotation = Quaternion.Euler(0f, yRotation, 0f);
+
+This is the lines that references the objects so we can actually rotate the camera
+
+it was all much simpler than I expected, I have copied this for later use!!!
+
+Moving on we are not going to design the abilities, starting with creating basic UI to show what is available and selected.
+
+I created a UI element with a panel, and 4 buttons in it, these buttons each had a small line that let you know it was pressed.
+
+When setting the system up, I made it so you could bring this menu up by pressing Q, this was intended to simply be; Press Q, and the menu appears, press it again, and it disappears. But somehow that's not how it worked...
+
+When I actually pressed Q, instead it only lasted for as long as the Key was held down, disappearing once let go. This was because of these lines: 
+
+    void OnDiceMenu(InputAction.CallbackContext ctx)
+    {
+            if (diceMenu.activeSelf == false)
+         {
+            diceMenu.SetActive(true);
+        }
+    else
+        {
+            diceMenu.SetActive(false);
+        }
+    }
+
+Essentially, because of how I have been taught to set up the unity Input system, I put in the OnEnable function ".performed" & ".canceled" after every input name, but what this is doing, is calling the function on both 'Performing' the key, and 'Cancelling' the key. So as soon as I let go of Q it was re-running the function, checking if it's false, it isn't false, so it sets it false. 
+
+Now we have to make the abilities do things, originally I planned on having two of them alternate between burst fire mode and fully automatic, but I have realised that this is a task I can save for putting the components together as it sort of requires the gun I made in a previous component.
+
+From here I plan to add 4 abilities, simple ones:
+
+- Instantiate a Cube for Dice 1
+
+- Instantiate a Sphere for Dice 2
+
+- 
+
+- Teleport slightly forward
+
+I have only used Instantiate a small amount, so I looked up the unity documentation, it gave me this line:
+
+    Instantiate(myPrefab, new Vector3(0, 0, 0), Quaternion.identity);
+    
+so I know from this the way it goes is: The thing you are instantiating (in this instance "MyPrefab") then it's where it's instantiating (which you can do through a new vector3 or a transform.rotation) and then the rotation, which whilst I don't understand quaternions, am pretty sure I can just plugin a different rotation, as long as I give it a direction I want to look at, with all of this, I applied this to my lines of code, using the previously set up "orientation" & "cam" with these line
+
+    Vector3 spawnPos = orientation.position + cam.transform.forward * spawnDistance;
+    Instantiate(Cube, spawnPos, orientation.rotation);
+
+this worked perfectly! the only stipulation was originally I put cam.transform.rotation instead of forward, and kind of brute forced options until forward worked.
+
+next is making it so the abilities only trigger when selected and not the other ones.
+
+Component 4 is going to be level select, you have a dice, interact with it, and when you do, you pick from 6 options, and that determines what the level will contain.
