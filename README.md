@@ -194,11 +194,12 @@ below is the code he made, and took me through line by line
 
 I followed along, and understand all of this, the main important part is we created an array called abilities, this lets us know what ability to use, which is sorted through the unity UI button events. Once we know what ability we have selected, we run it in OnAbilityUse, which triggers a function in another script, we assign those scripts in the inspector and then it runs it! which, for the first ability, lets me spawn an object.
 
+Some of the other issues I had:
 
+- I needed to have a Dice UI Element multiple times, I duplicated a button several times, but this made the buttons only ever highlight the main one, because the way it works is it assigns a png to the button, and when I duplicated the object, it didn't update the png to the new button. This was a simple fix
 
+- I unnecessarily had 2 of the same script, I was trying to have one of them have one variable to be set to a particular object, but instead, I used one script and had an array of objects (Really learning arrays this component!)
 
-
-
-
+- I tried and gave up on having a system that could let you switch between the press interaction & hold Interaction, there seems to be some support for it in unity, but I ran into no end of issues and decided it was not worth it.
 
 Component 4 is going to be level select, you have a dice, interact with it, and when you do, you pick from 6 options, and that determines what the level will contain.
