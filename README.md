@@ -96,6 +96,7 @@ As you can see, I added shooting, just the smallest functionality, a counter tha
             yield return new WaitForSeconds(2f);
             Ammo = maxAmmo;
         }
+        
 This is letting me reload, both on command and when I run out of ammo in the current magazine, plans are to add a limited number of magazines, and once those are out, the weapon swap is forced.
 
 The current focus is on moving the weapons in and out of location, making a baseline switch where the weapons teleport in and out, testing if the script doesn't run into any issues swapping ammo types etc etc.
