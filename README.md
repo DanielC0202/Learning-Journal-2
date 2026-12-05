@@ -150,7 +150,7 @@ From here I plan to add 4 abilities, simple ones:
 
 - Instantiate a Sphere for Dice 2
 
-- 
+- Super Jump
 
 - Teleport slightly forward
 
