@@ -207,7 +207,7 @@ Some of the other issues I had:
 
 Finishing this component I return to the second one!
 
-- I was having an issue where the weapons wouldn't go back to where they are supposed to, it was because this function:
+I was having an issue where the weapons wouldn't go back to where they are supposed to, it was because this function:
 
         void OnSwap(InputAction.CallbackContext ctx)
         {
@@ -217,17 +217,21 @@ Finishing this component I return to the second one!
                 weapon2.transform.position = weaponReadyPos.position;
                 weapon1.transform.position = weaponHiddenPos.position;
                 weapon1?.SetActive(false);
-                return;
             }
 
             if (weapon2.activeSelf)
             {
-               weapon2.transform.position = weaponHiddenPos.position;
                weapon2?.SetActive(false);
+               weapon2.transform.position = weaponHiddenPos.position;
                weapon1.transform.position = weaponReadyPos.position;
                weapon1?.SetActive(true);
-               return;
             }
         }
+
+Essentially the code was running so many times that it doesn't do anything at all, this was because... Voodoo
+
+I fixed it by adding "return;" at the end of each if statement
+
+
 
 Component 4 is going to be level select, you have a dice, interact with it, and when you do, you pick from 6 options, and that determines what the level will contain.
