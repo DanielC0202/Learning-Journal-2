@@ -348,4 +348,240 @@ This mostly worked, just had to slightly tweak it to:
 
     eTransform.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
 
-God some of the syntax here sucks. Anyway After that was done. 
+God some of the syntax here sucks. Anyway After that was done. we had one final problem, it was spawning in the floor, so simply needed to raise the transform.position to the height of the character, annoyingly the line is longer than I want it to be but awh well
+
+    eTransform.transform.position = new Vector3(eTransform.position.x, 1.5f, eTransform.positon.z);
+
+And with that, now I just need to repeat it for multiple enemies, and multiple level variants.
+
+As I start to make the rest, I do wish I knew how scriptable objects worked better, as they intimdate me alot, but I imagine would work much better here as I am having to hard code so many more lines which is not only bad practice, but hard to read, and takes alot of time.
+
+Anyway, as I am choosing to not waste my time doing this, I instead will focus on cleaning up the last aspects of the component.
+
+Clearing the field on a button press, then making the dice reset.
+
+My idea here, is I want to get rid of all instantiated objects, but I want to be able to do it through a button, that runs in another function, so I'm not sure I can just destroy the instantiated object, as this function wont have a reference to it. Instead I plan to create a "Child Clear" Empty, and once the button is pressed, it deletes all children, and I will have the enemies set themselves as children of this object.
+
+So this code works... sort of. I needed to create an object, this object I was able to assign to the parent with this line of code I found on the api: https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/transform/setparent
+
+    eTransform10.SetParent(childClear.transform, false);
+
+The false simply means it will not inherit the position of the parent, which is might handy.
+
+Then I made a new function as stated, and made a "foreach" loop, that just looks at each GameObject inside "Child Clear" (which we defined in the editor) and deletes them.
+
+    public void DiceClear()
+    {
+        foreach (Transform child in childClear.transform)
+        {
+            GameObject.Destroy(child.gameObject);
+        }
+    }
+
+I then made a new button and set this function is executed on it...
+
+the issue I am having is I am not actually destroying the new GameObjects, instead the gameobject I created to determine where they are to go... I need to destroy the instantiated objects themselves... and I am not entirely sure how to grab that.
+
+So it turns out the first thing i tried worked to grab them, simply on the line where I instantiate them, add "GameObject enemy 1 =" and that sorts it.
+
+Unfortunately the objects are now spawning below the map, which is beyond me because I have them set to NOT take the transform from the childClear, but its the only change so it HAS to be what is changing it.
+
+It turns out it was because I made a mistake, i thought the "false" in the SetParent made it stay where it was, it is literally the exact opposite, true keeps it current position, false moves it to the parent by its own axis. good to know.
+
+On the bright side, the clear button works perfectly, no issues and they are all removed from the scene.
+
+Last hurdle to get over Is I do also have to destroy the eTransform as once they exist in the scene I cannot reuse them without doing so.
+
+Okay after testing that is not technically true. What was actually happening is that my script searches for "Enemy Transform (1~4)" inside a specific object, "Spawn1". then in the function I deParent it so I can make sure the instantiated object doesn't spawn based on its position. I forgot how my own code works temporarily and assumed I was generating these transforms, but I am not, so by deleting them unity doesn't know where to put the enemies. I instead need to reparent the transforms AFTER I deparent and set the transforms of the instantiated object.
+
+With that, I finish up the MESS that is the amount of code this is. I am aware it is entirely too much, and there isn't much I know how to do to fix it...
+
+Here it is below:
+
+     public void DicePress(int value)
+     {
+         switch (value)
+         {
+             case 0:
+                 Debug.Log("level " + value + " Chosen");
+    
+                 Spawn1.SetActive(true);
+    
+                 //Enemy 1
+                 Transform eTransform10 = Spawn1.transform.Find("Enemy Spawn (1)");
+                 eTransform10.transform.parent = null; //De-Parent so you don't spawn at dice 
+                 eTransform10.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0)); // Reset Transform so you don't spawn tilted
+                 eTransform10.transform.position = new Vector3(eTransform10.position.x, 1.5f, eTransform10.position.z); // Set you to be ground height
+                 GameObject enemy01 = Instantiate(Enemy[0], eTransform10.transform.position, eTransform10.transform.rotation); // instantiate the correct corrosponding object and set it as a seperate gameobject
+                 enemy01.transform.SetParent(childClear.transform, true); // set the parent to be ChildClear for later clearing
+                 eTransform10.transform.SetParent(Spawn1.transform, true); //Reset the eTransform parent back to Spawn1 so you can reuse it
+    
+                 Transform eTransform20 = Spawn1.transform.Find("Enemy Spawn (2)");
+                 eTransform20.transform.parent = null;
+                 eTransform20.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform20.transform.position = new Vector3(eTransform20.position.x, 1.5f, eTransform20.position.z);
+                 GameObject enemy02 = Instantiate(Enemy[0], eTransform20.transform.position, eTransform20.transform.rotation);
+                 enemy02.transform.SetParent(childClear.transform, true);
+                 eTransform20.transform.SetParent(Spawn1.transform, true);
+    
+                 //Enemy 3
+                 Transform eTransform30 = Spawn1.transform.Find("Enemy Spawn (3)");
+                 eTransform30.transform.parent = null;
+                 eTransform30.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform30.transform.position = new Vector3(eTransform30.position.x, 1.5f, eTransform30.position.z);
+                 GameObject enemy03 = Instantiate(Enemy[1], eTransform30.transform.position, eTransform30.transform.rotation);
+                 enemy03.transform.SetParent(childClear.transform, true);
+                 eTransform30.transform.SetParent(Spawn1.transform, true);
+    
+                 //Enemy 4
+                 Transform eTransform40 = Spawn1.transform.Find("Enemy Spawn (4)");
+                 eTransform40.transform.parent = null;
+                 eTransform40.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform40.transform.position = new Vector3(eTransform40.position.x, 1.5f, eTransform40.position.z);
+                 GameObject enemy04 = Instantiate(Enemy[2], eTransform40.transform.position, eTransform40.transform.rotation);
+                 enemy04.transform.SetParent(childClear.transform, true);
+                 eTransform40.transform.SetParent(Spawn1.transform, true);
+    
+                 break;
+             case 1:
+                 Debug.Log("level " + value + " Chosen");
+    
+                 Spawn2.SetActive(true);
+    
+                 //Enemy 1
+                 Transform eTransform11 = Spawn2.transform.Find("Enemy Spawn (1)");
+                 eTransform11.transform.parent = null;
+                 eTransform11.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform11.transform.position = new Vector3(eTransform11.position.x, 1.5f, eTransform11.position.z);
+                 GameObject enemy05 = Instantiate(Enemy[1], eTransform11.transform.position, eTransform11.transform.rotation);
+                 enemy05.transform.SetParent(childClear.transform, true);
+                 eTransform11.transform.SetParent(Spawn2.transform, true);
+    
+                 //Enemy 2
+                 Transform eTransform21 = Spawn2.transform.Find("Enemy Spawn (2)");
+                 eTransform21.transform.parent = null;
+                 eTransform21.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform21.transform.position = new Vector3(eTransform21.position.x, 1.5f, eTransform21.position.z);
+                 GameObject enemy06 = Instantiate(Enemy[0], eTransform21.transform.position, eTransform21.transform.rotation);
+                 enemy06.transform.SetParent(childClear.transform, true);
+                 eTransform21.transform.SetParent(Spawn2.transform, true);
+    
+                 //Enemy 3
+                 Transform eTransform31 = Spawn2.transform.Find("Enemy Spawn (3)");
+                 eTransform31.transform.parent = null;
+                 eTransform31.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform31.transform.position = new Vector3(eTransform31.position.x, 1.5f, eTransform31.position.z);
+                 GameObject enemy07 = Instantiate(Enemy[1], eTransform31.transform.position, eTransform31.transform.rotation);
+                 enemy07.transform.SetParent(childClear.transform, true);
+                 eTransform31.transform.SetParent(Spawn2.transform, true);
+    
+                 break;
+             case 2:
+                 Debug.Log("level " + value + " Chosen");
+    
+                 Spawn3.SetActive(true);
+    
+                 //Enemy 1
+                 Transform eTransform12 = Spawn3.transform.Find("Enemy Spawn (1)");
+                 eTransform12.transform.parent = null;
+                 eTransform12.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform12.transform.position = new Vector3(eTransform12.position.x, 1.5f, eTransform12.position.z);
+                 GameObject enemy08 = Instantiate(Enemy[0], eTransform12.transform.position, eTransform12.transform.rotation);
+                 enemy08.transform.SetParent(childClear.transform, true);
+                 eTransform12.transform.SetParent(Spawn3.transform, true);
+    
+                 //Enemy 2
+                 Transform eTransform22 = Spawn3.transform.Find("Enemy Spawn (2)");
+                 eTransform22.transform.parent = null;
+                 eTransform22.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform22.transform.position = new Vector3(eTransform22.position.x, 1.5f, eTransform22.position.z);
+                 GameObject enemy09 = Instantiate(Enemy[1], eTransform22.transform.position, eTransform22.transform.rotation);
+                 enemy09.transform.SetParent(childClear.transform, true);
+                 eTransform22.transform.SetParent(Spawn3.transform, true);
+    
+                 //Enemy 3
+                 Transform eTransform32 = Spawn3.transform.Find("Enemy Spawn (3)");
+                 eTransform32.transform.parent = null;
+                 eTransform32.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform32.transform.position = new Vector3(eTransform32.position.x, 1.5f, eTransform32.position.z);
+                 GameObject enemy10 = Instantiate(Enemy[1], eTransform32.transform.position, eTransform32.transform.rotation);
+                 enemy10.transform.SetParent(childClear.transform, true);
+                 eTransform32.transform.SetParent(Spawn3.transform, true);
+    
+                 //Enemy 4
+                 Transform eTransform42 = Spawn3.transform.Find("Enemy Spawn (4)");
+                 eTransform42.transform.parent = null;
+                 eTransform42.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform42.transform.position = new Vector3(eTransform42.position.x, 1.5f, eTransform42.position.z);
+                 GameObject enemy11 = Instantiate(Enemy[0], eTransform42.transform.position, eTransform42.transform.rotation);
+                 enemy11.transform.SetParent(childClear.transform, true);
+                 eTransform42.transform.SetParent(Spawn3.transform, true);
+    
+                 break;
+             case 3:
+                 Debug.Log("level " + value + " Chosen");
+    
+                 Spawn4.SetActive(true);
+    
+                 //Enemy 1
+                 Transform eTransform13 = Spawn4.transform.Find("Enemy Spawn (1)");
+                 eTransform13.transform.parent = null;
+                 eTransform13.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform13.transform.position = new Vector3(eTransform13.position.x, 1.5f, eTransform13.position.z);
+                 GameObject enemy12 = Instantiate(Enemy[2], eTransform13.transform.position, eTransform13.transform.rotation);
+                 enemy12.transform.SetParent(childClear.transform, true);
+                 eTransform13.transform.SetParent(Spawn4.transform, true);
+    
+                 //Enemy 2
+                 Transform eTransform23 = Spawn4.transform.Find("Enemy Spawn (2)");
+                 eTransform23.transform.parent = null;
+                 eTransform23.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform23.transform.position = new Vector3(eTransform23.position.x, 1.5f, eTransform23.position.z);
+                 GameObject enemy13 = Instantiate(Enemy[2], eTransform23.transform.position, eTransform23.transform.rotation);
+                 enemy13.transform.SetParent(childClear.transform, true);
+                 eTransform23.transform.SetParent(Spawn4.transform, true);
+    
+                 break;
+             case 4:
+                 Debug.Log("level " + value + " Chosen");
+    
+                 Spawn5.SetActive(true);
+    
+                 //Enemy 1
+                 Transform eTransform14 = Spawn5.transform.Find("Enemy Spawn (1)");
+                 eTransform14.transform.parent = null;
+                 eTransform14.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform14.transform.position = new Vector3(eTransform14.position.x, 1.5f, eTransform14.position.z);
+                 GameObject enemy14 = Instantiate(Enemy[0], eTransform14.transform.position, eTransform14.transform.rotation);
+                 enemy14.transform.SetParent(childClear.transform, true);
+                 eTransform14.transform.SetParent(Spawn5.transform, true);
+    
+    
+                 //Enemy 2
+                 Transform eTransform24 = Spawn5.transform.Find("Enemy Spawn (2)");
+                 eTransform24.transform.parent = null;
+                 eTransform24.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform24.transform.position = new Vector3(eTransform24.position.x, 1.5f, eTransform24.position.z);
+                 GameObject enemy15 = Instantiate(Enemy[2], eTransform24.transform.position, eTransform24.transform.rotation);
+                 enemy15.transform.SetParent(childClear.transform, true);
+                 eTransform24.transform.SetParent(Spawn5.transform, true);
+    
+    
+                 break;
+             case 5:
+                 Debug.Log("level " + value + " Chosen");
+    
+                 Spawn6.SetActive(true);
+    
+                 //Enemy 1
+                 Transform eTransform15 = Spawn6.transform.Find("Enemy Spawn (1)");
+                 eTransform15.transform.parent = null;
+                 eTransform15.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+                 eTransform15.transform.position = new Vector3(eTransform15.position.x, 1.5f, eTransform15.position.z);
+                 GameObject enemy16 = Instantiate(Enemy[2], eTransform15.transform.position, eTransform15.transform.rotation);
+                 enemy16.transform.SetParent(childClear.transform, true);
+                 eTransform15.transform.SetParent(Spawn6.transform, true);
+    
+                 break;
+         }
+     }
