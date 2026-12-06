@@ -327,3 +327,17 @@ changing just this line helped, I also opted to not make a GameObject, but inste
             Instantiate(Enemy[0], eTransform.transform.position, eTransform.transform.rotation);
             break;
     }
+
+Now this works, but it still rotates the object incorrectly, I don't innately need the object to face any particular direction, so I opt to just resetting its rotation entirely to 0, 0, 0. I thought this would be a simple 
+
+    eTransform.transform.rotation = new Vector3(0, 0, 0);
+
+but because Quaternions suck and are confusing, this didn't work, so I looked up the correct line:
+
+<img width="1540" height="891" alt="image" src="https://github.com/user-attachments/assets/5f273bb9-6d46-43c5-b608-7577d3aa5c30" />
+
+This mostly worked, just had to slightly tweak it to:
+
+    eTransform.transform.rotation = Quaternion.Euler(new Vector3(0, 0, 0));
+
+God some of the syntax here sucks. Anyway After that was done. 
