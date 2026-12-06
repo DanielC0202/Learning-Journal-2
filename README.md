@@ -232,6 +232,98 @@ Essentially the code was running so many times that it doesn't do anything at al
 
 I fixed it by adding "return;" at the end of each if statement
 
-
+## 06/12/26 ##
 
 Component 4 is going to be level select, you have a dice, interact with it, and when you do, you pick from 6 options, and that determines what the level will contain.
+
+Starting the project out, I worked on making the Dice have a piece of UI attached to it, I initially was going to have it just overlay over the players screen, but I quickly wanted to see if it making it physical in the world space was possible, and it was not only possible, but incredibly easy, simply ticking the "Worldspace" option on the canvas, so now the UI appears in front of the Dice.
+
+I assigned 6 buttons, and used a layout group to have them spaced evenly. I had to mess around in the editor to make it work, but learning from the last component made this MUCH easier!
+
+Moving forward, I added a trigger zone in front of the cube, this trigger zone checks if the "interactBool" boolean is true, if it is, then it makes the UI appear. This was my way of making the menu pop up when I press E, but the issue is that the bool doesn't ever become untrue, I want to make it so the bool can only become true whilst in the trigger, but I am not entirely sure how to do this, I will most likely reutrn to it when making the full component, as in this component, movement is not possible. So there is no need to fix it.
+
+So I made the trigger zone by adding an empty object to the cube, and giivng it a box collider where the player is set, and setting "isTrigger" to true. There was an issue though.
+
+    void OnInteract(InputAction.CallbackContext ctx)
+    {
+        interactBool = true;
+    }
+    
+    public void OnTriggerStay(Collider other)
+    {
+        if (other && interactBool)
+        {
+            levelDiceMenu.SetActive(true);
+        }
+    }
+
+This code is what wasn't working... Now I debugged this for like 10 minutes, and was losing my mind over why it wasn't working. I placed a Debug.Log in as many places as possible to figure out why it wasn't running, and found that nothing in OnTriggerStay was running, so I double checked it was a "isTrigger"... It was. after a while I took to the internet to understand how OnTriggerStay works, see if I was using it wrong, and I only found proof I was.
+
+On a hunch I tried googling if OnTriggerStay needed any prerequisites, and It turns out It does, The object inside the trigger zone needs a rigidbody, I vaguely remembered this and checked, the player has a rigidbody...
+
+Finally I found the issue out. So basically, Unity seems to run a check to see if both objects have a rigidbody or not, it checks the object inside the zone, but it also checks the object creating the zone, which was a child object, it saw that that object didn't have a rigidbody, and for a reason I do not understand, it tried to merge the parents rigidbody with the child... but the parent also did not have a rigidbody, so unity just got confused and refused to do anything... Which to me makes especially no sense as the object inside the zone DOES have a rigidbody, and I even tested this, but for some reason unity doesn't like it when the trigger zone is involved, I included a Video of this in the google Drive Titled "Unity's TriggerZone Mishap" as proof. 
+
+Next up is my big Switch case.
+
+So in my previous components, I had a decent amount of help from better programmers, I tried to learn the techniques they used, and apply them on my own, two of them are prevalent here, one was creating an int value inside of a funcition, and the other was just genreally using switch cases. You can see my code below
+
+    public void DicePress(int value)
+    {
+        switch (value) 
+        { 
+            case 0:
+                Debug.Log("level " + value + " Chosen");
+                break;
+            case 1:
+                Debug.Log("level " + value + " Chosen");
+                break;
+            case 2:
+                Debug.Log("level " + value + " Chosen");
+                break;
+            case 3:
+                Debug.Log("level " + value + " Chosen");
+                break;
+            case 4:
+                Debug.Log("level " + value + " Chosen");
+                break;
+            case 5:
+                Debug.Log("level " + value + " Chosen");
+                break;
+        }
+    }
+
+The int value thing confused me at first, but it is so simple, it literally is just a number that the function recognises, and can be used in the inspector, so much like the previous component, each button has an int value assigned to it, and depending on which is pressed, that value is sent to this switch case, and ran the appropriate case. It was so much simpler then I realised.
+
+The plan from here was to instantiate prefabs based on transforms in the scene.
+
+Below is one of these examples
+
+    switch (value) 
+    { 
+        case 0:
+            Debug.Log("level " + value + " Chosen");
+            Spawn1.SetActive(true);
+            GameObject eTransform = GameObject.Find("Enemy Spawn (1)");
+            eTransform.transform.parent = null;
+            Instantiate(Enemy[0], eTransform.transform.position, eTransform.transform.rotation);
+            break;
+    }
+
+Now this code doesn't work the way I intended, see I have these gameObjects called "Spawn1~6" and they're all hidden, when the function is called it checks for the correct one, unhides it, then checks for the transform, i was just using "GameObject.Find" and I could not understand why but for some reason this code duplicated the eTransform. even when commenting out the instantiate line, and to make it worse, when it did instantiate the object, it would be the same rotation as the cube, and at the same position. So I tried to see if there was a better method to find the child.
+
+https://docs.unity3d.com/6000.4/Documentation/ScriptReference/Transform.Find.html
+
+This Is the API for Transform.Find, which was exactly what I was looking for. Finds a Child object inside a gameobject.
+
+changing just this line helped, I also opted to not make a GameObject, but instead a Transform as that made more sense.
+
+    switch (value) 
+    { 
+        case 0:
+            Debug.Log("level " + value + " Chosen");
+            Spawn1.SetActive(true);
+            Transform eTransform = Spawn1.transform.Find("Enemy Spawn (1)");
+            eTransform.transform.parent = null;
+            Instantiate(Enemy[0], eTransform.transform.position, eTransform.transform.rotation);
+            break;
+    }
