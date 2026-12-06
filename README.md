@@ -334,7 +334,15 @@ Now this works, but it still rotates the object incorrectly, I don't innately ne
 
 but because Quaternions suck and are confusing, this didn't work, so I looked up the correct line:
 
+
+
+
+
 <img width="1540" height="891" alt="image" src="https://github.com/user-attachments/assets/5f273bb9-6d46-43c5-b608-7577d3aa5c30" />
+
+
+
+
 
 This mostly worked, just had to slightly tweak it to:
 
