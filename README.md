@@ -111,7 +111,9 @@ This is letting me reload, both on command and when I run out of ammo in the cur
 
 The current focus is on moving the weapons in and out of location, making a baseline switch where the weapons teleport in and out, testing if the script doesn't run into any issues swapping ammo types etc etc.
 
-## 04/12/26 ## [WORKING HERE RIGHT NOW]
+## 04/12/26 ## 
+
+// Working Here Right Now!!!
 
 Instead of finishing the previous component, I do not have access to, I instead started a new one, that being ability control and swapping 
 
