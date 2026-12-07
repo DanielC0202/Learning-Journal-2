@@ -50,6 +50,16 @@ For example sometimes I wrote "XKey" instead of "OnX" which could be referring t
 <img width="580" height="375" alt="image" src="https://github.com/user-attachments/assets/8b1ce880-37ea-4788-888e-cb109f5d7228" />
 
 
+In Conclusion, this component was incredibly easy, I was making it much harder in my head, and so I am glad I tackled the task to get it done in the end. The Syntax is often something I struggle with heavily, so learning this not onlymade me capable to complete it now, but I actually have taken the steps to make sure I can never forget, as I have created a personal folder on my Hard Drive called "Code Valut" and this is storing many examples of mechanics and functions I may forget in the future, with comments scattered throughout. I copied this script and added it to my vault as to never forget small things such as syntax.
+
+<img width="915" height="120" alt="image" src="https://github.com/user-attachments/assets/8110d97e-033e-4f12-aef9-b99ca301fd73" />
+
+<img width="915" height="98" alt="image" src="https://github.com/user-attachments/assets/25ec832d-619f-428a-8f5d-529c59d32e5d" />
+
+<img width="908" height="102" alt="image" src="https://github.com/user-attachments/assets/cb95ee4d-6da8-45c6-a38e-ae9f9ea9edf1" />
+
+I only wish I had tested more input devices such as controllers, to make the most of the system. Ammending any issues if inputs aren't as smooth, and possibly working seperate Action Maps. something to work in on the future!
+
 ## 26/11/26 ##
 
 Started working on a weapon swap component, as the component only has the weapon swap, I decided to keep it all in one script (Even though arguably I probably shouldn't have). Started by using what I learned from the previous component, reinforcing the learning, as it's the New Unity Input System, and I need to be able to debug two buttons. 
@@ -101,7 +111,7 @@ This is letting me reload, both on command and when I run out of ammo in the cur
 
 The current focus is on moving the weapons in and out of location, making a baseline switch where the weapons teleport in and out, testing if the script doesn't run into any issues swapping ammo types etc etc.
 
-## 04/12/26 ##
+## 04/12/26 ## [WORKING HERE RIGHT NOW]
 
 Instead of finishing the previous component, I do not have access to, I instead started a new one, that being ability control and swapping 
 
