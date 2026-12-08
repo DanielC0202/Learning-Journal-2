@@ -671,6 +671,21 @@ Regardless being told its the input type gave me ANOTHER Idea, using the .starte
     {
         playerController.Player.Shoot.performed -= OnShoot;
         playerController.player.Shoot.canceled -= OnShoot;
+    }
+
+What I want to do is minimise it to:
+
+    void OnEnable()
+    {
+        playerController.Player.Shoot.started += OnShoot;
+    }
+    
+    void OnDisable()
+    {
+        playerController.Player.Shoot.canceled -= OnShoot;
+    }
+
+This didn't work.. only other Idea I have is making a while loop that runs whilst the ctx.started is true, but to be honest I am not sure if that will work, because surely the function should be running endlessly as is?
 
 This is my function, and while apparently cannot be used in this context... not sure why.
 
@@ -686,3 +701,9 @@ This is my function, and while apparently cannot be used in this context... not 
             StartCoroutine(BurstFire());
         }
     }
+
+Oh I am an idiot, it can't be used in an if statement, just moving the loop out and placing the statements inside no longer provides an error.
+
+So I ran it... and my unity seems to have crashed... it's not even doing the not responding thing it's just straight up nothing... That's great.
+
+I think the issue is that it wasn't a "Do While" loop, that a quick google told me I needed to use instead
