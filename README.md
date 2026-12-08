@@ -597,3 +597,41 @@ Here it is below:
                  break;
          }
      }
+     
+I am now working on my final component, putting them all together.
+
+Most of this is smooth sailing, as I have to just move code from one project to another. One thing I have done though, is make some small improvements, I intended to do earlier, for example, I am making the firing work properly, decreasing overtime, instead of just on click. 
+
+This has lead to a number of issues, currently, I believe the issue to be within the unity input system, but before I get to that, I will show off my code:
+
+Currently, if you shoot, it starts a coroutine depending on which button you press, both are almost identical so I'll show the burst one:
+
+    private IEnumerator BurstFire()
+    {
+        if (burstReload) // Simple loop that just increases ammo until it gets to max ammo
+        {
+            Debug.Log("Shooting");
+            for (int i = 0; i < maxAmmoType2; i++)
+            ammoType2++;
+            yield return new WaitForSeconds(burstReloadSpeed);
+        }
+        if (ammoType2 >= maxAmmoType2) // Extra step to make sure ammo never goes over max
+        {
+            ammoType2 = maxAmmoType2;
+            burstReload = !burstReload;
+        }
+        else
+        {
+            ammoType2--;
+            yield return new WaitForSeconds(burstFireTiming);
+            ammoType2--;
+            yield return new WaitForSeconds(burstFireTiming);
+            ammoType2--;
+        }
+    }
+
+Firstly, I am really proving myself with the new skills I am picking up, which is incredibly satisfying. I was terrified of loops before and know I can use them consistently without assistance. Anyway the point of this loop is to streamline all of the weapon stuff to one area, this also gets called when the player needs to reload.
+
+The loop itself just increments your ammo until you are at max. using the WaitForSeconds as a guide on how long to pause between increments.
+
+Currently I am having an issue with this not being called, now I am intending to have this happen continously
