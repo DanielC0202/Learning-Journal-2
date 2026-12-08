@@ -635,3 +635,54 @@ Firstly, I am really proving myself with the new skills I am picking up, which i
 The loop itself just increments your ammo until you are at max. using the WaitForSeconds as a guide on how long to pause between increments.
 
 Currently I am having an issue with this not being called, now I am intending to have this happen continously
+
+Turns out it was the Equals sign, it states "If the player is at max ammo, set their ammo to max" which is always the case on start of scene.
+
+removing this fixed it.
+
+Next Issue I am facing is trying to make it work whilst holding the button, which is a little bit of a pain. Idea 1 was simply, add the hold interaction, learn how it works... it didn't work. Essentially the way I think the interaction works is it checks how long the button has been held down, and if that matches a time set in the Input Actions, then it runs the function, if is let go before then, it doesn't run anything. Which is fair, if not a little misleading.
+
+Moving forward my next idea was to kind of stitch together what I already have. as the mouse moving is a continuous input, same with WASD. So surely holding can continuously apply something. the way movement works is all code is in update, so that wont work for me. BUT the technique used by camera movement on the mouse looks promising. it uses this line:
+
+    LookAction = ctx.ReadValue<Vector3>();
+
+And applies it in Fixed Update, so, why don't I try the same thing with this line
+
+    shootFloat = ctx.ReadValue<Vector3>();
+
+This isn't allowed because it can't convert a float to a Vector3. This is annoying and the thing is I did find a work around, but ultimately it was pointless, as you can't use this type of input on a button press like mouse0. If you were curious though this was my work around.
+
+    shootVector3 = ctx.ReadValue<Vector3>();
+
+    void FixedUpdate()
+    {
+        if(shootVector3 == new Vector3(0, 0, 0));
+    }
+
+Regardless being told its the input type gave me ANOTHER Idea, using the .started call instead of performed, below is what my code looks like for the Shooting input:
+
+    void OnEnable()
+    {
+        playerController.Player.Shoot.performed += OnShoot;
+        playerController.Player.Shoot.canceled += OnShoot;
+    }
+
+    void OnDisable()
+    {
+        playerController.Player.Shoot.performed -= OnShoot;
+        playerController.player.Shoot.canceled -= OnShoot;
+
+This is my function, and while apparently cannot be used in this context... not sure why.
+
+    void OnShoot(InputAction.CallbackContext ctx)
+    {
+        if (weaponSelectInt == 0 && while(ctx.started))
+        {
+            StartCoroutine(RapidShot());
+        }
+    
+        if (weaponSelectInt == 1)
+        {
+            StartCoroutine(BurstFire());
+        }
+    }
