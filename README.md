@@ -755,3 +755,113 @@ Essentially we needed to create a variable that detected the context for if we w
             shootIsRunning = false;
         }
     }
+
+After A bit of editing to both the BurstFire Coroutine and the RapidFire Coroutine, I now have completed the weapons entirely with the help of david, (I may add enemy damage through a raycast later, but I will see.) 
+
+Here is how they work
+
+    private IEnumerator RapidShot() // Ebony
+    {
+        shootIsRunning = true;
+        if (!rapidReload && ammoType1 > 0 && shootIsRunning == true) // Shooting Rapidly itself
+        {
+            for (int i = ammoType1; i > 0; i--) // Loop Added to shoot until out of ammo.
+            {
+                Debug.Log("Shooting");
+                ammoType1--;
+                if (holding == false)
+                {
+                    yield break;
+                }
+                yield return new WaitForSeconds(rapidFireSpeed);
+                shootIsRunning = false;
+            }
+        }
+    
+        if (rapidReload && shootIsRunning == true) // Simple loop that just increases ammo until it gets to max ammo
+        {
+            for (int i = ammoType1; i < maxAmmoType1; i++)
+            {
+                ammoType1++;
+                yield return new WaitForSeconds(rapidFireReloadTime);
+            }
+            rapidReload = !rapidReload;
+            shootIsRunning = false;
+        }
+    }
+
+Firstly we have a boolean called "shootIsRunning" This is part of the steps taken to stop this coroutine running too many times. We have two if statements, 1 is checking, if you are ready to reload, if you're ammo count is above 1, and if the previous variable is true. If all that is true, it runs a loop, this creates an int, matches it to your ammo, and runs the code until it reaches 0. The code itself decrements your ammo, checks if you're still holding, if you are, stop the coroutine. IF you are not, wait the fire rate of the weapon, then set shootIsRunningFalse, shootIsRunning is set to false to stop other instances of the coroutine also shooting if created, whilst the loop is still runnning. 
+
+Next if Statement is for reloading, this simply checks if you are ready to reload, and the previous bool is true, if so another loop is created, it also creates an int, sets it to ammoType, loops until it is equal to maxAmmoType. Inside it's simply add 1 ammo, then wait the reload timing. Outside the loop Rapid reload is set to false, and shootIsRunning is also set false.
+
+This was what I worked on with david, making some small changes myself, like the reload loop. Some variables are required outside the funtion such as: 
+
+     void OnShoot(InputAction.CallbackContext ctx)
+     {
+         if(shooting = ctx.ReadValue<float>() > 0 && !shootIsRunning && weaponSelectInt == 0 && ctx.started)
+         {
+             holding = true;
+             StartCoroutine(RapidShot());
+         }
+    
+         if(shooting = ctx.ReadValue<float>() == 0 && weaponSelectInt == 0)
+         {
+             holding = false;
+             StopCoroutine(RapidShot());
+         }
+    }
+
+if the correct weapon is selected, shootIsRunning is not currently you are holding down the mouse button (Which is told by the line "shooting = ctx.ReadValue<float>() > 0) and you have used the "started" call, then it sets the holding bool true, and runs the coroutine.
+
+furthermore if the mouse is let go, under similar conditions, then set holding false, and stop the coroutine.
+
+additionally to check if the reload bool needs to be true or not, this is ran in FixedUpdate:
+
+    if (ammoType1 < 1 && holding == false)
+    {
+        rapidReload = true;
+    }
+
+Now alone I worked on making this function for the Burst Fire.
+
+    private IEnumerator BurstFire() // Ivory
+    {
+        shootIsRunning = true;
+        if (!burstReload && ammoType2 > 0 && shootIsRunning == true) // Shooting Rapidly itself
+        {
+            Debug.Log("Shooting");
+            ammoType2--;
+            yield return new WaitForSeconds(burstFireShotTiming);
+            ammoType2--;
+            yield return new WaitForSeconds(burstFireShotTiming);
+            ammoType2--;
+            yield return new WaitForSeconds(burstFireBurstTiming);
+            if (holding == true)
+            {
+                StartCoroutine(BurstFire());
+            }
+            else
+            {
+                shootIsRunning = false;
+            }
+        }
+    
+        if (burstReload && shootIsRunning == true) // Simple loop that just increases ammo until it gets to max ammo
+        {
+            while (ammoType2 != maxAmmoType2)
+            {
+                ammoType2++;
+                yield return new WaitForSeconds(burstReloadPause);
+                ammoType2++;
+                yield return new WaitForSeconds(burstReloadPause);
+                ammoType2++;
+                yield return new WaitForSeconds(burstReloadSpeed);
+            }
+    
+            burstReload = !burstReload;
+            shootIsRunning = false;
+        }
+    }
+
+Only major differences are the shooting statement checks if you on the adjacent ammoType. It no longer requires a loop, as it being in one was causing a bug where once you clicked, it ran continuously (If I wanted to add an accessibility option, I could add the loop back, if the mouse is double clicked, and then it will empty mag, only breaking if clicked again). I needed to make it so that the coroutine was called again from inside itself if you are holding the button, because I didn't the "shootIsRunning" bool would be set to false, and you haven't initiated the coroutine again so it doesn't know to set it to true to continue firing. A simple if statement fixed this. Finally Reloading uses a while loop instead of a for loop, because when I used a for loop it counted up the amount of times that maxammo2 was set to, not until the two values where equal, causing the ammo to overflow under many circumstances, this way it will always refill to the value set by maxammo2. beyond that I just wait for the correct timings that I set in the inspector with variables like "burstReloadPause" or "burstReloadSpeed"
+
