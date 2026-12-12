@@ -706,4 +706,52 @@ Oh I am an idiot, it can't be used in an if statement, just moving the loop out 
 
 So I ran it... and my unity seems to have crashed... it's not even doing the not responding thing it's just straight up nothing... That's great.
 
-I think the issue is that it wasn't a "Do While" loop, that a quick google told me I needed to use instead
+I think the issue is that it wasn't a "Do While" loop, that a quick google told me I needed to use instead.
+
+After testing this, it crashed again and I instead got assistance from the teacher David.
+
+Essentially we needed to create a variable that detected the context for if we were shooting. then create a boolean for if we were holding the key down, then run the coroutine, run all of the lines that need to be repeated as loops and finally add the conditions that the corrosponding booleans are true or false depending on context.
+
+
+    void OnShoot(InputAction.CallbackContext ctx)
+    {
+        if(shooting = ctx.ReadValue<float>() > 0)
+        {
+            holding = true;
+            StartCoroutine(RapidShot());
+        }
+        else
+        {
+            holding = false;
+            StopCoroutine(RapidShot());
+        }
+    }
+
+    private IEnumerator RapidShot() // Copy these to the burst version.
+    {
+        shootIsRunning = true;
+        if (!rapidReload && ammoType1 > 0 && shootIsRunning == true) // Shooting Rapidly itself
+        {
+            for (int i = ammoType1; i > 0; i--)
+            {
+                Debug.Log("Shooting");
+                ammoType1--;
+                if (holding == false)
+                {
+                    yield break;
+                }
+                yield return new WaitForSeconds(rapidFireSpeed);
+            }
+        }
+    
+        if (rapidReload && shootIsRunning == true) // Simple loop that just increases ammo until it gets to max ammo
+        {
+            for (int i = ammoType1; i < maxAmmoType1; i++)
+            {
+                ammoType1++;
+                yield return new WaitForSeconds(rapidFireReloadTime);
+            }
+            rapidReload = !rapidReload;
+            shootIsRunning = false;
+        }
+    }
