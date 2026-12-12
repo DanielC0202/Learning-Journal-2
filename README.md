@@ -1028,3 +1028,13 @@ Firstly, I spoke to Johnny over the phone and mentioned the issue, and when desc
 camPos is just another empty that states where the cam SHOULD be at all times.
 
 So if I just place the cam in the same position and un-child it from the camera holder, and add it as a child of player, then surely it should work. 
+
+...It didn't work.
+
+So I took to google, and I just explained my problem. I typed "unity my camera feels like it lags behind when moving and looking"
+
+And I personally have a disdain towards AI so usually I type -AI after searches but I forgot to and when the result popped up I remembered what andy said about using it as a tool to learn from, so I decided to look to see what it's fix was.
+
+it suggested a couple things, making sure to check the code is in the right update function, checking on Rigidbody Interpolation, checking damping and smoothing on my camera. None of those seemed to me like my issue, but one option seemed like it could help "Keep movement loops consistent: Avoid mixing Update() and FixedUpdate() movement on the same moving body" which made me realise all of my movement code is in update, and all of my camera code is in FixedUpdate.
+
+I tried moving it and it's... a bit better, before it felt like the camera was catching up far too late as it was in fixed update and movement was in update, so having them in the same seems to be halfway to what I want, perhaps listening to the first thing it says with "Move Camera code to LateUpdate()" may work instead.
