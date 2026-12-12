@@ -865,3 +865,12 @@ Now alone I worked on making this function for the Burst Fire.
 
 Only major differences are the shooting statement checks if you on the adjacent ammoType. It no longer requires a loop, as it being in one was causing a bug where once you clicked, it ran continuously (If I wanted to add an accessibility option, I could add the loop back, if the mouse is double clicked, and then it will empty mag, only breaking if clicked again). I needed to make it so that the coroutine was called again from inside itself if you are holding the button, because I didn't the "shootIsRunning" bool would be set to false, and you haven't initiated the coroutine again so it doesn't know to set it to true to continue firing. A simple if statement fixed this. Finally Reloading uses a while loop instead of a for loop, because when I used a for loop it counted up the amount of times that maxammo2 was set to, not until the two values where equal, causing the ammo to overflow under many circumstances, this way it will always refill to the value set by maxammo2. beyond that I just wait for the correct timings that I set in the inspector with variables like "burstReloadPause" or "burstReloadSpeed"
 
+Moving On I realised my movement script might as well have been in a 2D scene because functionally it only works in 2D, so after doing some research on how to implement movement in the new Input System 3D, I saw some arguments that using strict Rigidbody Movement was not reccomended, and instead I should use a character controller, as it is not a skill I have, I opted to do just this.
+
+To do so I am using this tutorial: https://www.youtube.com/watch?v=v_ncMFEoHTg
+
+Below I will explain the code, how it works, and what I changed to fit my project.
+
+Firstly I already have a camera script set up so I ignored all details that had to do with the camera in the video.
+
+Immediately into the scripting part of the video I have a change, that being the "moveVector" part, firstly, I am not entirely sure how the video access this variable outside of this script, I will ahve to ask how this is possible, but regardless, it is using a different method to grabbing the new input system than I, so I just replace the  line "moveInput = InputSystem.actions.FindAction("move");" with "playerController.Player.Move.perfomed += OnMove;" and I change the part of the line in update that says "moveInput.readValue<Vector2>();" to "playerController.Player.Move.ReadValue<Vector2>();"
