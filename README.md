@@ -1038,3 +1038,45 @@ And I personally have a disdain towards AI so usually I type -AI after searches 
 it suggested a couple things, making sure to check the code is in the right update function, checking on Rigidbody Interpolation, checking damping and smoothing on my camera. None of those seemed to me like my issue, but one option seemed like it could help "Keep movement loops consistent: Avoid mixing Update() and FixedUpdate() movement on the same moving body" which made me realise all of my movement code is in update, and all of my camera code is in FixedUpdate.
 
 I tried moving it and it's... a bit better, before it felt like the camera was catching up far too late as it was in fixed update and movement was in update, so having them in the same seems to be halfway to what I want, perhaps listening to the first thing it says with "Move Camera code to LateUpdate()" may work instead.
+
+To be honest... It doesn't really feel better in LateUpdate. That is a shame, this is still very playable, but I would like a fix, I will research some more but as everything is *Functional* I will leave it if I have to.
+
+So I tried messing around with things I don't understand...
+
+Essentially I looked further in that google tab, looking to see if other people had this issue and alas they did! here is the thread:
+
+https://discussions.unity.com/t/first-person-camera-add-lag-to-avoid-jerky-perception-on-movement/703357/6
+
+What I took from this is people telling him to lerp, and to change a part of his code to make it so it can run this, now trying to apply this to my code is... difficult
+
+Essentially he is clearly using the rigidbody to assist with turning, this isn't what I am doing so I have to try and patch work things to fit my scene.
+
+The suggestion was this 
+
+"Change this line: rb.MoveRotation(Quaternion.Slerp(rb.rotation, rb.rotation* Quaternion.Euler(newRotation), .4f); To this line: rb.MoveRotation(Quaternion.Lerp(rb.rotation, Quaternion.Euler(newRotation), .4f));"
+But the problem is his definition for "newRotation" contains a variable I don't have, nor do I know what it means, that being "_yaw"
+
+So I tried to make it fit in any way I could to see if something would work, that ended in this monstrosity
+
+    private void LateUpdate()
+    {
+        float mouseX = LookAction.x * Time.deltaTime * sensX;
+        float mouseY = LookAction.y * Time.deltaTime * sensY;
+    
+        yRotation += mouseX;
+        xRotation -= mouseY;
+        xRotation = Mathf.Clamp(xRotation, -90f, 90f);
+        
+        float yaw = 5f;
+        Quaternion yawApplication = Quaternion.Euler(0f, yaw, 0f);
+        Vector3 newRotation = new Vector3(xRotation, yRotation, 0f);
+        cam.transform.rotation = Quaternion.Lerp(yawApplication, Quaternion.Euler(newRotation), 0.4f);
+        orientation.rotation = Quaternion.Euler(0f, yRotation, 0f);
+    
+    }
+
+Top part of that code is what was already there, but essentially wanted to run Lerp, but the first to variables have to be quaternions, so I couldn't simply have a random Vector3 like LookAction be that, I had to MAKE a Quaternion, and when I did it needed to apply things correctly, so I created a yaw float, set a random value as 5, then spent 2 minutes trying every combination of how to make a Quaternion variable until I got one that didn't throw me an error, then made a NEW local variable called newRotation, and then changed the cam.transform.rotation line from what it was to what it is, the idea being it lerps from yawApplication to newRotation by 0.4f, and this.... Made my character look drunk and could barely move correctly, although spending the time to document this did make me realise I mixed up the positions of yawApplication and new Rotation, so I am going to try and swap them, but to be entirely honest, I do not understand what exactly I am doing or if it will work, and if it does, I won't really understand why... God I hate Quaternions!
+
+Yeah I mean, it still feels... Wrong, I am not even sure what yaw is, right now my best guess is that it tells the computer when to cut to the other side, because that is what's happening. Whenever I turn too far one direction, the camera snaps the other way, it is odd, I can try turning the yaw value higher but I doubt it will do anything, nor do I really want this code in my script.
+
+Yeah I don't know, it doesn't look horrible, but I would like full 360 movement for my character so it is already a no, and also it like... doesn't work anyway, the thing I wanna fix is the jitter on all objects the camera can see. That still happens anyway, So I will be reverting back.
