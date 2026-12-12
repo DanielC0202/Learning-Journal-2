@@ -871,6 +871,30 @@ To do so I am using this tutorial: https://www.youtube.com/watch?v=v_ncMFEoHTg
 
 Below I will explain the code, how it works, and what I changed to fit my project.
 
+Before I explain the code, I want to explain a lot of what I will be writing may seem like I am directly copying the video, but I assure you I am intentionally rephrasing his words to a language I understand to prove I am not just using their code but learning from it as well.
+
 Firstly I already have a camera script set up so I ignored all details that had to do with the camera in the video.
 
 Immediately into the scripting part of the video I have a change, that being the "moveVector" part, firstly, I am not entirely sure how the video access this variable outside of this script, I will ahve to ask how this is possible, but regardless, it is using a different method to grabbing the new input system than I, so I just replace the  line "moveInput = InputSystem.actions.FindAction("move");" with "playerController.Player.Move.perfomed += OnMove;" and I change the part of the line in update that says "moveInput.readValue<Vector2>();" to "playerController.Player.Move.ReadValue<Vector2>();"
+
+So to quickly preface, I am pausing essentially line by line of this video to make sure I understand and document effectively, the video just explained you can move a local variable to another function if when you call it you "pass through" said variable, which just means adding it in the brackets of the call... I think. Oh and accepting it in the brackets of the function too... I think.
+
+    void Update()
+    {
+        Vector2 moveVector = playerController.Player.Move.ReadValue<Vector2>();
+
+        HandleMovement(moveVector)
+    }
+
+    private void HandleMovement(Vector 2 moveVector)
+    {
+
+    }
+
+Next I am making 2 vector2's so I can define what is forward and right, as well as what is our old Vertical movement in a new float called "oldY". Then we calculate our NEW speed with "Vector2 newSpeed" Apparently the move vector uses x for both left and right movement, and then y for both forward and backwards movement, so no need for more than those 2 as we can swap when necessary.
+
+Then we set the moveDirection to the two "forward" & "right" vectors we made, multiplying them by the two axis of "newSpeed", and setting our y afterwards to "oldY".
+
+Lastly, we plug in the moveDirection to the characterController to move the character with this line:
+
+    charControl.Move(moveDirection * Time.deltaTime);
