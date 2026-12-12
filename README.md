@@ -865,6 +865,8 @@ Now alone I worked on making this function for the Burst Fire.
 
 Only major differences are the shooting statement checks if you on the adjacent ammoType. It no longer requires a loop, as it being in one was causing a bug where once you clicked, it ran continuously (If I wanted to add an accessibility option, I could add the loop back, if the mouse is double clicked, and then it will empty mag, only breaking if clicked again). I needed to make it so that the coroutine was called again from inside itself if you are holding the button, because I didn't the "shootIsRunning" bool would be set to false, and you haven't initiated the coroutine again so it doesn't know to set it to true to continue firing. A simple if statement fixed this. Finally Reloading uses a while loop instead of a for loop, because when I used a for loop it counted up the amount of times that maxammo2 was set to, not until the two values where equal, causing the ammo to overflow under many circumstances, this way it will always refill to the value set by maxammo2. beyond that I just wait for the correct timings that I set in the inspector with variables like "burstReloadPause" or "burstReloadSpeed"
 
+## 12/12/26 ##
+
 Moving On I realised my movement script might as well have been in a 2D scene because functionally it only works in 2D, so after doing some research on how to implement movement in the new Input System 3D, I saw some arguments that using strict Rigidbody Movement was not reccomended, and instead I should use a character controller, as it is not a skill I have, I opted to do just this.
 
 To do so I am using this tutorial: https://www.youtube.com/watch?v=v_ncMFEoHTg
@@ -898,3 +900,131 @@ Then we set the moveDirection to the two "forward" & "right" vectors we made, mu
 Lastly, we plug in the moveDirection to the characterController to move the character with this line:
 
     charControl.Move(moveDirection * Time.deltaTime);
+
+Next up is jumping!
+
+So we create a new Input, define it blah blah, obviously similar change to the movement where I used my formatting of OnEnable as apposed to InputAction =.
+Then he creates a new bool: jumped. This is so we can only jump when grounded. In OnJump we set it to true, and in update we run an if statment:
+
+// By the way, quick note that my variable name for the character controller is "charControl"
+
+    if (!charControl.isGrounded)
+    {
+        jumped = false;
+    }
+
+Next in the move function we make it so the moveDirection accounts for our jumpForce IF we are jumping, if not it stays as oldY. In the video he creates an alternate shorter line, but I do not understand what the syntax means, so I will not be using it
+
+Original Line:
+
+    if (jumped && charControl.isGrounded)
+    {
+        moveDirection.y = jumpForce;
+    }
+    else
+    {
+        moveDirection.y = oldY;
+    }
+
+Shorter Line:
+
+    moveDirection.y = (jumped && charControl.isGrounded) ? jumpForce : oldY;
+
+I would like to have a guess, as a couple days ago when Samuel White assisted with the fourth component. I asked what this "?" meant in programming context, and I am pretty sure what he said was if the computer runs into that line and doesn't understand it, it would not freak out and run an error, instead doing whatever else you tell it. 
+This makes me think the way this line works is it defines the condition first, and adds the ? after, it defines moveDirection.y as jumpForce, and then if it can't run the condition, it instead defines it as whatever is on the other side of : which is oldY. 
+
+The reason I say I don't understand it is, I am not entirely sure of what the colon means, I am guessing in this context it is something to jump to if necessary...? I don't know. And as I am unsure I will air on the side of caution and instead use the line I understand.
+
+The final part of jumping is simply adding gravity.
+
+    if (!charControl.isGrounded)
+    {
+        moveDirection.y -= Gravity * Time.deltaTime;
+    }
+
+Pretty simple, not much to comment on, although I have noticed this guys camelCasing is not what we are taught, so in most cases I correct it, but in this case with "Gravity" I see it as fundamental enough that I do not mind leaving it capitalised, as I will not ever be mixing up this variable name with something else (Although arguably this is not a good excuse, as I should just universally use the camel casing, here I just thought it looked nice.)
+
+Next is a Sprint, whilst It is not necessary for my game, I think it is a nice addition, and something I could benefit from learning.
+
+the only thing you need for this apparently is a single line in Update():
+
+    currentMoveSpeed = runInput.IsPressed() ? runningSpeed : WalkSpeed;
+
+Now this is unfortunately using the same thing as before, but he doesn't offer an alternative, and as I am unsure on the "IsPressed()" call as well, I am going to implement this line anyway.
+
+Okay so instead of just implementing it I got an itch to try and understand it, and according to the internet, these two sources specifically:
+
+https://stackoverflow.com/questions/17034475/in-c-sharp-what-category-does-the-colon-fall-into-and-what-does-it-really
+- And then Looking into Ternary Expressions
+https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/conditional-operator
+
+I can put together that it is like a formatting tool, the same way that right now I am not entirely sure why sometimes we use () instead of {} instead of [] instead of <> and so fourth. Colons are used to let the computer know that if there is a colon on the other side, do the correct thing in this context from a list of options... I think.
+
+I then quickly checked the documentation for the "isPressed()" line and found this:
+
+https://docs.unity3d.com/Packages/com.unity.inputsystem@1.4/manual/Actions.html
+
+(ctrl + f "isPressed() to jump to the line I found)
+
+It says isPressed essentially just checks the state of a button for what context you are currently in, the example it gave was in an if statement, which is funny because that means that the big struggle I have been having with the new input system could have been avoided.
+
+See in component 1 I mentioned I have been crippled by the new input system as it has made all of the time I have been learning unity's old inputs system useless as all of the syntax has changed, and whilst that is technically true, this let's me know I could have been doing essentially the same thing as before. Let me show you what I mean:
+
+I used to write lines like this:
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            rb.AddForce(jumpForce * Time.deltaTime)
+        }
+    }
+
+And I thought that wouldn't work in the new input system... But this code would:
+
+    void Update()
+    {
+        if (playerController.Player.Jump.IsPressed())
+        {
+            rb.AddForce(jumpForce * Time.deltaTime)
+        }
+    }
+
+Now of course the new Input System is much better, I am sure my old code was inefficient and needed improvement, but like I said, I felt CRIPPLED by the change, and struggled with understanding it until this very module, so it is funny that if I REALLY needed something this was there, I just didn't know.
+
+Anyway
+With that understood I go back to my code and replace the jump Line and add the Sprint one too.
+
+Now I plan to watch the camera part of the video, as it may mean the player moves where they are looking, and not world forward, but before I did that, I wanted to check there were no mistakes. So I tried running this, and at first I got an error I expected, "Cannot read value of type "Vector2" from composite 'UnityEngine.System.Composites.vector3Composite'~" Now this made sense, I expected this as I did notice throughout the video he was using a Vector2, and I thought move value was already set to 3 by default, and as I skipped forward to the player set up & Scripting, I hadn't seen him assign his Input Actions yet. But the peculiar thing is that I went into the InputActions and assigned the Control Type of Move to Vector2, and still I cannot move...? It seems to still be hitting me with this same error? 
+
+Okay, so it was simpler than I thought, essentially, when I set up the Input Actions, I made a Move action, and added a Vector3 Composite to it, and he did not, he added a Vector2 Composite, so when I changed the control type, it didn't matter because the actual key presses (or better explained as the group that contains the key presses) were marked as a vector3 Composite, changing THAT should work.
+
+Hazzah it does, and it also does have the same issue I expected where we are moving forward of the object itself, not the camera, It seems I am going to have to take the parts of his code that fix this with the camera movement, and change it to apply to mine.
+
+Okay... So he doesn't apply his looking movement to the camera, he applies it directly to the player object, which makes this a slight bit more difficult, it means I essentially have to do it myself, but that's fine because I already have a theory on how:
+
+- Essentially take the orientation transform I grabbed earlier and set that to direction.forward & direction.right somehow
+
+First Idea to do this is edit the local variables of forward and right, and add orientation to their definitions
+From: 
+
+    Vector3 forward = transform.TransformDirection(Vector3.forward);
+    Vector3 right = transform.TransformDirection(Vector3.right);
+
+To:
+
+    Vector3 forward = orientation.transform.TransformDirection(Vector3.forward);
+    Vector3 right = orientation.transform.TransformDirection(Vector3.right);
+
+This literally worked first try...
+Like no issues, nothing I could see when running anyway... I am shocked, if something comes up in further testing I will document it and continue to try to apply this idea, but honestly I am shocked it worked... immediately.
+
+A separate issue has come of this, clearly the camera does not like that it is CONSTANTLY being updated, I can see it's position always being set. This is causing an after effect on objects. I am not sure what I can do to fix this especially as the lines for camera movement aren't exactly my own they are from Johnny Burkett who helped with component 2, as whilst camera movement wasn't necessary, I imagined It would help alot.
+
+Firstly, I spoke to Johnny over the phone and mentioned the issue, and when describing it I used this example "When you have a float say in update, over Time.deltaTime, then you try to cap that float by writing if float > x, float = x; you can see the float jumping up and then down, that is happening but with the camera, I can see it constantly being teleported where it needs to be" and this made me realise, the camera is not a child of the player, instead it is a child of a empty game object called "Camera Holder" which itself has a script called "Camera Holder" (believe it or not) and the only line in there is 
+
+    transform.position = camPos.transform.position;
+
+camPos is just another empty that states where the cam SHOULD be at all times.
+
+So if I just place the cam in the same position and un-child it from the camera holder, and add it as a child of player, then surely it should work. 
