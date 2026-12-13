@@ -1370,8 +1370,30 @@ And below is the REAL code (The Spawner Script):
         }
 
 Firstly I assigned an array of GameObjects as the prefabs, the enemies themselves called "Entity To Spawn" 
-Then I referenced the Scriptable Object, I decided to Hide all of the variables as they are not meant to be changed but may need to be accessed depending on some things...
+Then I referenced the Scriptable Object also as an array for a good reason, I decided to Hide all of the variables as they are not meant to be changed but may need to be accessed depending on some things...
 I plan on calling this script from a button so I found no reason to call the function from start.
 
 The first line of the function is me checking if you have already ran it, the way I check is checking if the a gameobject is null, this gameobject will be assgined in the rest of the function!
 Now comes the important stuff. So the "enemyID" integer is there to essentially make sure each line of code is caught up and moved to the correct place, I originally set it to the first item in the list which is 0 (the reason it is done through a more complicated line is because it is a remnant of a different bug fix that is not relevant.)
+create a for loop, and inside it, make it so the value I needs to exceed, is whatever value was plugged in to get the scriptable object. That's a complex way of explaining it one second...
+
+So essentially I have a button, and on that button is this function, it has a "parameter" called "levelValue" this number determines what scriptable object gets ran, as we only call the scriptable object of this value, and on the player set up all scriptable objects descending.
+
+Moving on, we check what scriptable object we are checking, and we grabs ITS enemyCount, if the loop goes above that, it ends.
+
+immediately inside the loop we set enemyID to be the corresponding scriptable objects enemies that can be spawned Are (A list of what kind of enemies, enemy 1? enemy 3? etc.) then we set the prefab to match, as the prefabs are also assigned in synchronous order in the inspector. 
+
+next! we instantiate a new gameobject, and set it to the correct prefab, and put it at the right spawn point, then set its rotation to be 0, 0, 0. This is because I have these gameobjects inside empty game objects, and their rotation was all weird. Next I set the instantiated objects parent to my "clearables" object, and make it so that it keeps its world space with "true". then I change the name to the corrosponding prefabname. and increment its instance number so there can be as many as I please.
+
+The code that changes the spawnpoint index hasn't changed
+
+Lastly, I increment the instanceNumber for the spawns, the EnemyID so it moves up all arrays its checking and EnemySpawnedCount for no reason as ive just realised it does nothing, but that's fine as I could use that to run a tracker in the future if I was so inclined.
+
+finally an extra function at the bottom, it resets the counts, and kills every child inside the "clearables" gameobject (weird side note, for some reason when doing anythging with parents & children in unity, you must use transform in every context, I am unsure as to why, I guess it's because pivot points and transform get driven, but still, I would have imagined that just simply stating the gameobject would've been sufficient...).
+
+and with that the spawner works flawlessly, I am really proud of this in particular as It was something I worked on A LOT, trying to make sure I fully understood scriptable objects, how they worked, what they are used for, and how to use them in the future, and I think I did exactly that, very little of this was done using help online, and the few lines that did have assistance where api related!!!
+
+And with that all components are now in my final component! I made some small tweaks like trying to make guns apply damage to the prefabs, but that didn't work and was ultimately a waste of time, but other than that everything has been accounted for!
+
+I have loved this module, it has given me a real opportunity to learn so much about programming, I feel I am much more confident now!
+I had a decent bit of help from the teachers Paul, David & Naj. As well as help from the Student Johnny Burkett and help from the almuni Samuel White. they are credited where necessary. 
