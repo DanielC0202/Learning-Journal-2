@@ -1080,3 +1080,45 @@ Top part of that code is what was already there, but essentially wanted to run L
 Yeah I mean, it still feels... Wrong, I am not even sure what yaw is, right now my best guess is that it tells the computer when to cut to the other side, because that is what's happening. Whenever I turn too far one direction, the camera snaps the other way, it is odd, I can try turning the yaw value higher but I doubt it will do anything, nor do I really want this code in my script.
 
 Yeah I don't know, it doesn't look horrible, but I would like full 360 movement for my character so it is already a no, and also it like... doesn't work anyway, the thing I wanna fix is the jitter on all objects the camera can see. That still happens anyway, So I will be reverting back.
+
+I have one other option, and that is to try whatever the video wanted to do. I kind of don't want to do this, as I have already taken all this other code from it and my looking works fine. but it is worth at least seeing if this bug persists there too.
+
+The bug persists there too. I will be leaving this issue alone as I truly have no idea on how to fix it, nor enough care to commit to learning how to. It is probably a smoothing thing as I have seen smoothing in other camera scripts before and I don't have one here but I have tried too many options at this point. Also as a further note, for some weird reason, with the current camera movement, when I move the player and the camera on the y axis, it speeds up dramatically, I don't know why, and to be honest I don't care. 
+
+Moving onwards
+
+The guns all work, the camera works, the movement works, only thing left is the Abilities and Dice, so next is the Abilities.
+
+Okay. I have been putting in the code for the abilities for a while now. Haven't run into many issues or changes, so not documented much since, but now I have found one, in one of my abilities scripts. One of my abilities is teleporting, and I would like to have it that you teleport a set distance in front of you, then have a delay, this is the code to make that happen:
+
+    using System.Collections;
+    using UnityEngine;
+    
+    public class TeleportAbility : Ability
+    {
+        private PlayerController pc;
+        public float teleportDistance;
+        public float teleportDelay;
+    
+        public override void TriggerAbility()
+        {
+            StartCoroutine(Teleport());
+        }
+    
+        public IEnumerator Teleport()
+        {
+            transform.Translate(pc.transform.position.x + teleportDistance, pc.transform.position.y, pc.transform.position.z);
+            yield return new WaitForSeconds(teleportDelay);
+        }
+    }
+
+There is a slight change from the original code, which didn't use a coroutine as there was no delay in that one, but my current issue is that I do not know how to change the transform.Translate line to make it to encorporate orientation.forward.
+
+It seems this line MAY work:
+
+    transform.Translate(pc.orientation.forward * teleportDistance);
+
+but the issue is that it doesn't make sure to only affect one axis. See when I tried to only change the first variable in the original line to this, and then keep the other two, it tells me it cannot convert a float to Vector3. 
+
+AI told me it was only missing "Space.World"
+
