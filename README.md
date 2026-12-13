@@ -1120,5 +1120,258 @@ It seems this line MAY work:
 
 but the issue is that it doesn't make sure to only affect one axis. See when I tried to only change the first variable in the original line to this, and then keep the other two, it tells me it cannot convert a float to Vector3. 
 
-AI told me it was only missing "Space.World"
+AI told me it was only missing "Space.World".
 
+## 13/12/26 ##
+
+So I tried to run that fix last night, and at the same time just generally test the abilities as a whole, and my unity crashed... But see this was not a normal crash, unity just... stopped, forever. It was miserable, and I did not know why. I called friends over, a third year gave it a looked for several hours... Nothing, an alumni Gave it a look... nothing, I spent the enitrety of the rest of the night on it myself... Nothing. But then I woke up this morning and continued debugging.
+
+Essentially to explain the issue I am going to run you through how my abilities work:
+
+    public void ActivateDice(int value)
+    {
+        prefabValue = value;
+        if (abilities.Length < value) return;
+        currentAbility = abilities[value]; // Sets the ability to the corrosponding value in the abilities list
+        Debug.Log($"Selected Ability {currentAbility.name}");
+    }
+
+This function checks a value (how it does that is not important right now), and sets a currentAbility to that value, then: 
+
+    void OnUseAbility(InputAction.CallbackContext ctx)
+    {
+        if (!currentAbility) return;
+        currentAbility.TriggerAbility();
+    }
+
+TriggerAbility() is a function in an Abstract Class that is referenced here. It is an abstract function which other scripts override with a function of the same name. 
+
+This is one of the scripts overriding it:
+
+    public class SpawnableAbility : Ability
+    {
+        private PlayerController pc;
+    
+        [Header("Ability Variables")]
+        public GameObject[] spawnable;
+        public float spawnDistance = 2f;
+        public float spawnCap;
+        public GameObject instantiatedObj;
+    
+        private void Awake()
+        {
+            if (!pc)
+            {
+                pc = FindFirstObjectByType<PlayerController>();
+    
+                if (!pc) Debug.LogError("Player Script 'pc' could not be found");
+            }
+        }
+        public override void TriggerAbility()
+        {
+            Vector3 spawnPos = pc.orientation.position + pc.cam.transform.forward * spawnDistance;
+    
+            if (spawnCap == 0)
+            {
+                Instantiate(spawnable[pc.prefabValue], spawnPos, pc.orientation.rotation);
+                spawnCap++;
+            }
+    
+            if (spawnCap >= 1)
+            {
+                Destroy(instantiatedObj);
+                spawnCap--;
+                TriggerAbility();
+            }
+        }
+    }
+
+What was wrong here is I tried to call this function again on a condition. Now I am not entirely sure why, but speaking to some other alumni, apparently unity REALLY DOES NOT like when you do this, so it was running into the line and having a hissyfit. So instead I just repeated the code inside and it worked fine! I am so happy honestly, this caused so much stress, the single bug that caused the most time out of anything. 
+
+Moving onwards.
+
+The teleport doesn't seem to work properly, the character controller is my first guess, I am using Transform.Translate so I imagine the controller tries to override this and then it snaps back in place. This is something I will research to see if is true.
+
+Quick google proves me correct, apparently the character controller has its own personal definition as to what "Position" is, and set's the players position to it every single frame, so any outside adjustments just get overwritten. I will admit I got this from what somebody said on a forum, not exactly a valid source of information.
+
+So I plan on disabling the character controller temporarily in the function where I teleport, then immediately re-enabling it.
+
+Okay. So the code works... as in the character teleports, but in the wrong direction, I immediately caught it is because it was transform.forward.x The x in this case is always one direction, so it is always moving there, I am unsure on how to change this though... as I need it to be a singular number so I can multiply it by a float.
+
+After hitting my head against the wall for a bit, the answer was incredibly simple:
+
+    trnasform.position += pc.orientation.transform.forward * teleportDistance;
+
+That is it. I am shocked I didn't figure it out sooner. Many bugs could come of this in a real environment, but as I am not in a real environment, I do not have to worry about that.
+
+Moving onwards, all abilities now work as intended, so this component is now fully implemented, finally moving onto the enemy spawns.
+
+Starting off, I wanted to start learning scriptable objects. as my last method of doing this was so long and inefficient, I chose to try and rebuild to learn even further. So starting off I needed to understand scriptable objects. The first thing I did was go to the Unity API, and I found this:
+
+https://docs.unity3d.com/6000.1/Documentation/Manual/class-ScriptableObject.html
+
+now this was INCREDIBLY convenient, as I am making a spawning system, so the api using these in similar ways saved me here, I loved this!
+
+I will do line by line what the api did, explaining it, then showcasing what I changed, and it was alot.
+
+Firstly it created a Scriptable object script, and added some values in there such as a name, spawn points as an array and numberOfPrefabsToCreate. these all are values that can be changed depending on the scriptable object, which is incredibly useful information to have!
+
+then it created a spawning monobehaviour script, and attached it to the player, this script uses the scriptable objects and tells them what to do.
+
+Below is the code from that spawner script:
+
+    using UnityEngine;
+    
+    public class Spawner : MonoBehaviour
+    {
+        // The GameObject to instantiate.
+        public GameObject entityToSpawn;
+    
+        // An instance of the ScriptableObject defined above.
+        public SpawnManagerScriptableObject spawnManagerValues;
+    
+        // This will be appended to the name of the created entities and increment when each is created.
+        int instanceNumber = 1;
+    
+        void Start()
+        {
+            SpawnEntities();
+        }
+    
+        void SpawnEntities()
+        {
+            int currentSpawnPointIndex = 0;
+    
+            for (int i = 0; i < spawnManagerValues.numberOfPrefabsToCreate; i++)
+            {
+                // Creates an instance of the prefab at the current spawn point.
+                GameObject currentEntity = Instantiate(entityToSpawn, spawnManagerValues.spawnPoints[currentSpawnPointIndex], Quaternion.identity);
+    
+                // Sets the name of the instantiated entity to be the string defined in the ScriptableObject and then appends it with a unique number. 
+                currentEntity.name = spawnManagerValues.prefabName + instanceNumber;
+    
+                // Moves to the next spawn point index. If it goes out of range, it wraps back to the start.
+                currentSpawnPointIndex = (currentSpawnPointIndex + 1) % spawnManagerValues.spawnPoints.Length;
+    
+                instanceNumber++;
+            }
+        }
+    }
+
+Starting off they make some basic variables, a reference to the scriptable object, and run the function in start. 
+Following this it made a local variable inside the function, to be entirely honest, this, as well as the line that expands on this, are what I am weakest on.
+
+Moving forward it creates a loop that runs until "i" is equal to the number of prefabs necessary. Pretty simple stuff.
+it creates a GameObject and instantiates off of it. it sets the gameobject that it will be instantiated as, as whatever is assigned in the inspector. It then finds a spawn point that is in the scriptable object, and is followed by "Quaternion.Identity". I don't exactly know what that does, but I think it means just set the rotation to whatever it is by default, which would be 0, 0, 0.
+
+Then on the next line it sets its name to be whatever the scriptable object thinks the name should be, and gives it an instance number besides it.
+
+finally it moves to the next spawnpoint in the list, and there is none, it goes back to the start. I understand That THAT is what happens, but I am not entirely sure how the syntax of the line works.
+Also it increments the instance number so no repeated names are made!
+
+Perfect, now we understand how Unity did it, let's run through what I applied! (unfortunately, I cannot showcase errors ran into, as I was working straight for a while, and documenting would have thrown me off and made learning a lot more difficult).
+
+My Scriptable Object Code Below: 
+
+    using UnityEngine;
+    
+    [CreateAssetMenu(fileName = "LevelSelect", menuName = "Scriptable Objects/LevelSelect")]
+    public class LevelSelect : ScriptableObject
+    {
+        [Header("Enemy Group Spawn Variables")]
+        [Space(30, order = 0)]
+    
+        [Tooltip("The names for all of the enemies (this should match the Prefabs!!!)")]
+        public string[] enemyName = { "Enemy #1 (Tall Guy)", "Enemy #2 (Strong Guy)", "Enemy #3 (Small Guy)", "Enemy #4 (Evil Guy)" };
+        [Space(10, order = 0)]
+    
+        [Tooltip("Amount of enemies in this level")]
+        public int enemyCount;
+        [Space(10, order = 0)]
+    
+        [Tooltip("Selects an enemy to spawn that is same value as from the list of prefabs inside the 'Spawner' Script  \n \n(This Array MUST be the same length as Enemy Count!) \n \nEnemy #1 (Tall Guy) Value: 0 \nEnemy #2 (Strong Guy) Value: 1 \nEnemy #3 (Small Guy) Value: 2 \nEnemy #4 (Evil Guy) Value: 3")]
+        public int[] enemiesToSpawn;
+        [Space(10, order = 0)]
+    
+        [Tooltip("The transforms for all Spawn Points for enemies \n \nAlso Make Sure this is set to the same as Enemy Count!!!")]
+        public Vector3[] spawnPoints;
+    }
+
+as we can see, most of this isn't important, just alot of Spaces and general formatting. I will say I am becoming more familiar with Arrays which is something I am happy about!!!
+
+And below is the REAL code (The Spawner Script):
+
+    using UnityEngine;
+    
+    public class Spawner : MonoBehaviour
+    
+        {
+            [Header("Level Specifications")]
+            [Space(20, order = 0)]
+        
+            [Tooltip("The Prefabs for the enemies! \n \nThe order of is important!")]
+            public GameObject[] entityToSpawn;
+            [Space(10, order = 0)]
+            
+            [Tooltip("All of the Level Scriptable Objects \n \n(Need to be customised in the objects themselves!)")]
+            public LevelSelect[] spawnManagerValues;
+        
+            [HideInInspector] public int enemyID;
+            [HideInInspector] public int enemyPrefab;
+            [HideInInspector] public int spawnValue;
+            [HideInInspector] public int enemySpawnedCount = 0;
+        
+            public GameObject clearables;
+        
+            int instanceNumber = 1;
+        
+            public void SpawnEnemyGroup(int levelValue)
+            {
+                if (clearables != null)
+                {
+                    ClearEnemyGroup();
+                }
+        
+                enemyID = spawnManagerValues[levelValue].enemiesToSpawn[enemySpawnedCount];
+                // enemyID tells the loop where to go. Checks how many enemies have spawned and reacts off of that //
+        
+                int currentSpawnPointIndex = 0;
+        
+                for (int i = 0; i < spawnManagerValues[levelValue].enemyCount; i++)
+                {
+                    enemyID = spawnManagerValues[levelValue].enemiesToSpawn[i]; // Sets enemy Id to be the value of the current element in the array (What enemy to currently spawn) //
+                    enemyPrefab = enemyID; // Set's the prefab to the correct enemy. //
+        
+                    GameObject currentEnemy = Instantiate(entityToSpawn[enemyPrefab], spawnManagerValues[levelValue].spawnPoints[currentSpawnPointIndex], Quaternion.Euler(0, 0, 0));
+                    // Creates an enemy based on the prefab & Spawn Point Given in the Scriptable Object //
+        
+                    currentEnemy.transform.SetParent(clearables.transform, true);
+        
+                    currentEnemy.name = spawnManagerValues[levelValue].enemyName[enemyPrefab] + instanceNumber; // Sets the name to the correct prefab and increments it.
+        
+                    currentSpawnPointIndex = (currentSpawnPointIndex + 1) % spawnManagerValues[levelValue].spawnPoints.Length;
+                    // no clue I am not gonna lie, kinda maybe think its something to do with finding the correct SpawnPoint
+        
+                    instanceNumber++;
+                    enemyID++;
+                    enemySpawnedCount++;
+                }
+            }
+        
+            public void ClearEnemyGroup()
+            {
+                enemySpawnedCount = 0;
+                instanceNumber = 0;
+                foreach (Transform child in clearables.transform)
+                {
+                    GameObject.Destroy(child.gameObject);
+                }
+            }
+        }
+
+Firstly I assigned an array of GameObjects as the prefabs, the enemies themselves called "Entity To Spawn" 
+Then I referenced the Scriptable Object, I decided to Hide all of the variables as they are not meant to be changed but may need to be accessed depending on some things...
+I plan on calling this script from a button so I found no reason to call the function from start.
+
+The first line of the function is me checking if you have already ran it, the way I check is checking if the a gameobject is null, this gameobject will be assgined in the rest of the function!
+Now comes the important stuff. So the "enemyID" integer is there to essentially make sure each line of code is caught up and moved to the correct place, I originally set it to the first item in the list which is 0 (the reason it is done through a more complicated line is because it is a remnant of a different bug fix that is not relevant.)
