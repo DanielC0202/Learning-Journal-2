@@ -3,7 +3,7 @@ Second Year (Retake) Learning Journal, for me to understand my problems better, 
 
 ## 24/11/26 ##
 
-Working on the First component today, I have been trying to improve my familiarity with the new Unity Input System, so that is what this component is.
+`Working` on the First component today, I have been trying to improve my familiarity with the new Unity Input System, so that is what this component is.
 
 One of the big issues I had was always forgetting the "using UnityEngine.InputSystem;" Declaration at the top of the script.
 
